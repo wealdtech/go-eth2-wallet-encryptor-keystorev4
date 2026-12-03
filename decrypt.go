@@ -101,6 +101,9 @@ func decryptNorm(ks *keystoreV4, normedPassphrase []byte) ([]byte, error) {
 		if err != nil {
 			return nil, errors.Wrap(err, "invalid IV")
 		}
+		if len(iv) != ivSize {
+			return nil, fmt.Errorf("IV must be %d bytes", ivSize)
+		}
 
 		stream := cipher.NewCTR(aesCipher, iv)
 		stream.XORKeyStream(res, cipherMsg)
@@ -118,6 +121,9 @@ func obtainDecryptionKey(ks *keystoreV4, normedPassphrase []byte) ([]byte, error
 		decryptionKey = normedPassphrase
 	} else {
 		kdfParams := ks.KDF.Params
+		if kdfParams.DKLen < minDecryptionKeySize {
+			return nil, fmt.Errorf("decryption key must be at least %d bytes", minDecryptionKeySize)
+		}
 		salt, err := hex.DecodeString(kdfParams.Salt)
 		if err != nil {
 			return nil, errors.New("invalid KDF salt")

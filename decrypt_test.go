@@ -64,9 +64,21 @@ func TestDecrypt(t *testing.T) {
 		},
 		{
 			name:       "InvalidScryptParams",
-			input:      `{"checksum":{"function":"SHA256","message":"cb27fe860c96f269f7838525ba8dce0886e0b7753caccc14162195bcdacbf49e","params":{}},"cipher":{"function":"aes-128-ctr","message":"e18afad793ec8dc3263169c07add77515d9f301464a05508d7ecb42ced24ed3a","params":{"iv":"b29d49568661b61e92352e3bb36038d9"}},"kdf":{"function":"scrypt","message":"","params":{"dklen":0,"n":3,"p":-4,"r":1,"salt":"ab0c7876052600dd703518d6fc3fe8984592145b591fc8fb5c6d43190334ba19"}}}`,
+			input:      `{"checksum":{"function":"SHA256","message":"cb27fe860c96f269f7838525ba8dce0886e0b7753caccc14162195bcdacbf49e","params":{}},"cipher":{"function":"aes-128-ctr","message":"e18afad793ec8dc3263169c07add77515d9f301464a05508d7ecb42ced24ed3a","params":{"iv":"b29d49568661b61e92352e3bb36038d9"}},"kdf":{"function":"scrypt","message":"","params":{"dklen":32,"n":3,"p":-4,"r":1,"salt":"ab0c7876052600dd703518d6fc3fe8984592145b591fc8fb5c6d43190334ba19"}}}`,
 			passphrase: "testpassword",
 			err:        "invalid KDF parameters",
+		},
+		{
+			name:       "NegativeDKLen",
+			input:      `{"checksum":{"function":"sha256","message":"9ca5a58a8a8d7a62c3bd890c51ab3169bcfd7f154947458ac4f2950b059b6b38","params":{}},"cipher":{"function":"aes-128-ctr","message":"12edd28c7290896ea24ecda9066f34a70dbab972d8d975f5727f938ba5a8641f","params":{"iv":"b29d49568661b61e92352e3bb36038d9"}},"kdf":{"function":"pbkdf2","message":"","params":{"c":262144,"dklen":-1,"prf":"hmac-sha256","salt":"d90262ceea3018400076177f5bc55b6e185d5e63361bebdda4a2f7a2066caadc"}}}`,
+			passphrase: "testpassword",
+			err:        "decryption key must be at least 32 bytes",
+		},
+		{
+			name:       "ShortIV",
+			input:      `{"checksum":{"function":"sha256","message":"18b148af8e52920318084560fd766f9d09587b4915258dec0676cba5b0da09d8","params":{}},"cipher":{"function":"aes-128-ctr","message":"a9249e0ca7315836356e4c7440361ff22b9fe71e2e2ed34fc1eb03976924ed48","params":{"iv":"264daa3f303d7259501c93d997d84f"}},"kdf":{"function":"pbkdf2","message":"","params":{"c":262144,"dklen":32,"prf":"hmac-sha256","salt":"d4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3"}}}`,
+			passphrase: "testpassword",
+			err:        "IV must be 16 bytes",
 		},
 		{
 			name:       "BadCipherMessage",
