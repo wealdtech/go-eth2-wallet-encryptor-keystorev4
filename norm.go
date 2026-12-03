@@ -87,6 +87,13 @@ var stripChars = map[byte]bool{
 	0x9f: true,
 }
 
+// isControlCode returns true if the rune is a C0 (U+0000 to U+001F), Delete
+// (U+007F) or C1 (U+0080 to U+009F) control code, as per
+// https://eips.ethereum.org/EIPS/eip-2335#control-codes-removal
+func isControlCode(r rune) bool {
+	return r <= 0x1f || (r >= 0x7f && r <= 0x9f)
+}
+
 // normPassphrase normalises a passphrase, as per the rules at
 // https://eips.ethereum.org/EIPS/eip-2335#password-requirements
 func normPassphrase(input string) string {
@@ -94,7 +101,7 @@ func normPassphrase(input string) string {
 	str := norm.NFKD.String(input)
 
 	for _, rune := range str {
-		if len(string(rune)) == 1 && stripChars[string(rune)[0]] {
+		if isControlCode(rune) {
 			continue
 		}
 		res.WriteRune(rune)

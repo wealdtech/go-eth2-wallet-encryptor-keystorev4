@@ -60,6 +60,11 @@ func TestNormPassphrase(t *testing.T) {
 			}),
 			output: "testcontrol",
 		},
+		{
+			name:   "C1ControlCharacters",
+			input:  "test\u0080\u0085con\u009ftrol\u00a0",
+			output: "testcontrol ",
+		},
 	}
 
 	for _, test := range tests {
