@@ -32,7 +32,7 @@ In normal operation this module should not be used directly.  Instead, it should
 
 ## Maintainers
 
-Jim McDonald: [@mcdee](https://github.com/mcdee).
+Chris Berry: [@bez625](https://github.com/Bez625).
 
 ## Contribute
 
